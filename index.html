@@ -485,6 +485,40 @@
             border-radius: 0 2px 2px 0;
         }
 
+        /* Language switcher */
+        .language-switch {
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            z-index: 150;
+            display: flex;
+            gap: 4px;
+            padding: 4px;
+            background: rgba(20, 20, 31, 0.88);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+        .lang-btn {
+            min-width: 42px;
+            height: 30px;
+            border: 0;
+            border-radius: 999px;
+            background: transparent;
+            color: var(--text2);
+            cursor: pointer;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            transition: all 0.2s ease;
+        }
+        .lang-btn:hover,
+        .lang-btn.active {
+            background: var(--accent);
+            color: #fff;
+        }
+
         /* Animations for elements within slides */
         .fade-in-up {
             animation: fadeInUp 0.6s ease-out forwards;
@@ -562,12 +596,26 @@
             .nav-dots {
                 display: none;
             }
+            .language-switch {
+                top: 10px;
+                left: 10px;
+            }
+            .lang-btn {
+                min-width: 36px;
+                height: 28px;
+                font-size: 0.68rem;
+            }
         }
     </style>
 </head>
 <body>
 
     <div class="progress-bar" id="progressBar"></div>
+
+    <div class="language-switch" role="group" aria-label="Language">
+        <button class="lang-btn active" type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button class="lang-btn" type="button" data-lang="pt" aria-pressed="false">PT</button>
+    </div>
 
     <div class="presentation" id="presentation">
 
@@ -941,10 +989,10 @@
             <h2>From Pure Vision to Pure API</h2>
             <p>There's a whole range of options between "screenshot everything" and "pure API calls." The key is knowing <strong>when to use which approach</strong>.</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;align-items:stretch;">
-                <div style="flex:1;min-width:100px;background:rgba(231,76,60,0.1);border:2px solid var(--danger);border-radius:var(--radius-sm);padding:12px;text-align:center;font-size:0.75rem;"><strong>Vision Agent</strong><br>Most expensive<br>Works on anything</div>
-                <div style="flex:1;min-width:100px;background:rgba(253,203,110,0.1);border:2px solid var(--warning);border-radius:var(--radius-sm);padding:12px;text-align:center;font-size:0.75rem;"><strong>DOM-Native</strong><br>10x cheaper<br>Web-only</div>
-                <div style="flex:1;min-width:100px;background:rgba(0,206,201,0.1);border:2px solid var(--accent2);border-radius:var(--radius-sm);padding:12px;text-align:center;font-size:0.75rem;"><strong>Structured Repr.</strong><br>Compact UI descriptions</div>
-                <div style="flex:1;min-width:100px;background:rgba(0,184,148,0.1);border:2px solid var(--success);border-radius:var(--radius-sm);padding:12px;text-align:center;font-size:0.75rem;"><strong>Structured API</strong><br>45x cheaper<br>Needs API access</div>
+                <div class="spectrum-item" style="flex:1;min-width:100px;background:rgba(231,76,60,0.1);border:2px solid var(--danger);border-radius:var(--radius-sm);padding:12px;text-align:center;font-size:0.75rem;"><strong>Vision Agent</strong><br>Most expensive<br>Works on anything</div>
+                <div class="spectrum-item" style="flex:1;min-width:100px;background:rgba(253,203,110,0.1);border:2px solid var(--warning);border-radius:var(--radius-sm);padding:12px;text-align:center;font-size:0.75rem;"><strong>DOM-Native</strong><br>10x cheaper<br>Web-only</div>
+                <div class="spectrum-item" style="flex:1;min-width:100px;background:rgba(0,206,201,0.1);border:2px solid var(--accent2);border-radius:var(--radius-sm);padding:12px;text-align:center;font-size:0.75rem;"><strong>Structured Repr.</strong><br>Compact UI descriptions</div>
+                <div class="spectrum-item" style="flex:1;min-width:100px;background:rgba(0,184,148,0.1);border:2px solid var(--success);border-radius:var(--radius-sm);padding:12px;text-align:center;font-size:0.75rem;"><strong>Structured API</strong><br>45x cheaper<br>Needs API access</div>
             </div>
             <p style="text-align:center;color:var(--text3);">Vision agents should be a <strong>last resort</strong> for systems you control.</p>
         </div>
@@ -1172,6 +1220,267 @@
             const navCounter = document.getElementById('navCounter');
             const navDots = document.getElementById('navDots');
             const progressBar = document.getElementById('progressBar');
+            const languageButtons = document.querySelectorAll('.lang-btn');
+            const languageStorageKey = 'structured-api-deck-language';
+
+            function normalizeMarkup(markup) {
+                return markup.trim().replace(/\s+/g, ' ');
+            }
+
+            const ptText = new Map([
+                [String.raw`Structured API`, String.raw`API Estruturada`],
+                [String.raw`The 45x More Efficient AI Agent Architecture`, String.raw`A arquitetura de agentes de IA 45x mais eficiente`],
+                [String.raw`AI Agents`, String.raw`Agentes de IA`],
+                [String.raw`Cost Optimization`, String.raw`Otimização de custos`],
+                [String.raw`98% Savings`, String.raw`98% de economia`],
+                [String.raw`Based on the 2026 benchmark study:<br>"Computer use is 45x More Expensive Than Structured APIs"`, String.raw`Baseado no estudo comparativo de 2026:<br>"Computer use is 45x More Expensive Than Structured APIs"`],
+
+                [String.raw`The Problem`, String.raw`O Problema`],
+                [String.raw`AI Agents Are Eating the World — But at What Cost?`, String.raw`Agentes de IA estão conquistando o mundo, mas a que custo?`],
+                [String.raw`Companies are deploying <strong>vision-based AI agents</strong> that take screenshots and simulate clicks to automate tasks. While this works, it's <strong>staggeringly expensive</strong> and slow.`, String.raw`Empresas estão implantando <strong>agentes de IA baseados em visão</strong> que tiram screenshots e simulam cliques para automatizar tarefas. Isso funciona, mas é <strong>extremamente caro</strong> e lento.`],
+                [String.raw`Tokens per Task`, String.raw`Tokens por tarefa`],
+                [String.raw`Task Duration`, String.raw`Duração da tarefa`],
+                [String.raw`Interaction Steps`, String.raw`Etapas de interação`],
+                [String.raw`A single task that <em>should</em> take seconds ends up costing <strong>45x more</strong> in tokens and taking <strong>50x longer</strong> than necessary.`, String.raw`Uma única tarefa que <em>deveria</em> levar segundos acaba custando <strong>45x mais</strong> em tokens e demorando <strong>50x mais</strong> do que o necessário.`],
+
+                [String.raw`The Benchmark Study`, String.raw`O Estudo Comparativo`],
+                [String.raw`"Computer use is 45x More Expensive Than Structured APIs" (2026)`, String.raw`"Computer use is 45x More Expensive Than Structured APIs" (2026)`],
+                [String.raw`The study compared two AI agent architectures performing the <strong>exact same task</strong> on an admin panel:`, String.raw`O estudo comparou duas arquiteturas de agentes de IA executando <strong>exatamente a mesma tarefa</strong> em um painel administrativo:`],
+                [String.raw`<strong>🧪 The Task:</strong> Find a specific customer → locate their most recent pending order → accept all pending reviews → mark the order as delivered. This requires filtering, pagination, and multiple read/write operations.`, String.raw`<strong>🧪 A tarefa:</strong> Encontrar um cliente específico → localizar seu pedido pendente mais recente → aceitar todas as avaliações pendentes → marcar o pedido como entregue. Isso exige filtros, paginação e várias operações de leitura/escrita.`],
+                [String.raw`The results revealed a <strong>massive gap</strong> in cost, speed, and reliability between vision-based agents and structured API-based agents.`, String.raw`Os resultados revelaram uma <strong>diferença enorme</strong> de custo, velocidade e confiabilidade entre agentes baseados em visão e agentes baseados em APIs estruturadas.`],
+
+                [String.raw`Two Radically Different Approaches`, String.raw`Duas abordagens radicalmente diferentes`],
+                [String.raw`👁️ Vision Agent`, String.raw`👁️ Agente de Visão`],
+                [String.raw`Takes screenshots, analyzes pixels, and simulates mouse clicks on the UI. It "sees" the screen like a human would.`, String.raw`Tira screenshots, analisa pixels e simula cliques do mouse na interface. Ele "vê" a tela como uma pessoa veria.`],
+                [String.raw`Pixel-Based`, String.raw`Baseado em pixels`],
+                [String.raw`📡 Structured API Agent`, String.raw`📡 Agente de API Estruturada`],
+                [String.raw`Makes direct HTTP calls to the application's backend API. It interacts with structured data, not pixels.`, String.raw`Faz chamadas HTTP diretas para a API de backend da aplicação. Ele interage com dados estruturados, não com pixels.`],
+                [String.raw`Data-Based`, String.raw`Baseado em dados`],
+                [String.raw`The difference? One re-analyzes the entire screen for every tiny step. The other only processes the data it actually needs.`, String.raw`A diferença? Um reanalisa a tela inteira a cada pequena etapa. O outro processa apenas os dados de que realmente precisa.`],
+
+                [String.raw`Head-to-Head Results`, String.raw`Resultados lado a lado`],
+                [String.raw`Metric`, String.raw`Métrica`],
+                [String.raw`Vision Agent`, String.raw`Agente de Visão`],
+                [String.raw`Structured API`, String.raw`API Estruturada`],
+                [String.raw`Difference`, String.raw`Diferença`],
+                [String.raw`<strong>Total Tokens</strong>`, String.raw`<strong>Total de tokens</strong>`],
+                [String.raw`<strong>Task Time</strong>`, String.raw`<strong>Tempo da tarefa</strong>`],
+                [String.raw`~20 seconds`, String.raw`~20 segundos`],
+                [String.raw`<strong>~45x more</strong>`, String.raw`<strong>~45x mais</strong>`],
+                [String.raw`<strong>~50x slower</strong>`, String.raw`<strong>~50x mais lento</strong>`],
+                [String.raw`<strong>Steps / Calls</strong>`, String.raw`<strong>Etapas / chamadas</strong>`],
+                [String.raw`53 interaction steps`, String.raw`53 etapas de interação`],
+                [String.raw`8 API calls`, String.raw`8 chamadas de API`],
+                [String.raw`<strong>~6.6x more</strong>`, String.raw`<strong>~6,6x mais</strong>`],
+                [String.raw`<strong>Reliability</strong>`, String.raw`<strong>Confiabilidade</strong>`],
+                [String.raw`Missed out-of-view data`, String.raw`Ignorou dados fora da tela`],
+                [String.raw`100% accurate`, String.raw`100% preciso`],
+                [String.raw`<strong>Error-prone</strong>`, String.raw`<strong>Propenso a erros</strong>`],
+                [String.raw`<strong>💸 The core issue:</strong> Vision agents re-analyze ~10,000 tokens per screenshot × 53 steps. That's ~530K tokens for a task that needs only ~12K tokens of actual data.`, String.raw`<strong>💸 O problema central:</strong> agentes de visão reanalisam ~10.000 tokens por screenshot × 53 etapas. São ~530K tokens para uma tarefa que precisa de apenas ~12K tokens de dados reais.`],
+
+                [String.raw`Token Cost Breakdown`, String.raw`Detalhamento do custo em tokens`],
+                [String.raw`Why Vision Agents Burn Through Tokens`, String.raw`Por que agentes de visão gastam tantos tokens`],
+                [String.raw`Tokens per Screenshot`, String.raw`Tokens por screenshot`],
+                [String.raw`Steps per Task`, String.raw`Etapas por tarefa`],
+                [String.raw`Total Visual Tokens`, String.raw`Total de tokens visuais`],
+                [String.raw`API Agent Tokens`, String.raw`Tokens do agente API`],
+                [String.raw`A typical 1080p screenshot encodes to <strong>1,000–10,000+ tokens</strong> depending on the model and resolution. Every single click requires a new screenshot. The cost scales linearly with the number of UI interactions — not with the complexity of the task.`, String.raw`Um screenshot típico em 1080p é codificado em <strong>1.000 a 10.000+ tokens</strong>, dependendo do modelo e da resolução. Cada clique exige um novo screenshot. O custo escala linearmente com o número de interações na UI, não com a complexidade da tarefa.`],
+
+                [String.raw`Time Comparison`, String.raw`Comparação de tempo`],
+                [String.raw`17 Minutes vs. 20 Seconds`, String.raw`17 minutos vs. 20 segundos`],
+                [String.raw`Vision Agent<br>17 min`, String.raw`Agente de Visão<br>17 min`],
+                [String.raw`API Agent<br>20 sec`, String.raw`Agente API<br>20 s`],
+                [String.raw`The API agent is <strong style="color:var(--success);">50x faster</strong> because it bypasses the visual rendering layer entirely.`, String.raw`O agente API é <strong style="color:var(--success);">50x mais rápido</strong> porque ignora completamente a camada de renderização visual.`],
+
+                [String.raw`Vision Agent Architecture`, String.raw`Arquitetura do agente de visão`],
+                [String.raw`The Vicious Cycle of Pixel Processing`, String.raw`O ciclo vicioso do processamento de pixels`],
+                [String.raw`📸 Capture<br>Screenshot`, String.raw`📸 Capturar<br>screenshot`],
+                [String.raw`🔢 Encode<br>to Tokens`, String.raw`🔢 Codificar<br>em tokens`],
+                [String.raw`🧠 VLM<br>Inference`, String.raw`🧠 Inferência<br>VLM`],
+                [String.raw`🖱️ Execute<br>Click`, String.raw`🖱️ Executar<br>clique`],
+                [String.raw`Repeat 53 times`, String.raw`Repetir 53 vezes`],
+                [String.raw`<strong>🔴 The fundamental flaw:</strong> Every single action requires re-encoding the entire screen. The model pays to "see" the same header, sidebar, and static elements 53 times. This is an <strong>architectural</strong> problem — not a model intelligence problem.`, String.raw`<strong>🔴 A falha fundamental:</strong> cada ação exige recodificar a tela inteira. O modelo paga para "ver" o mesmo cabeçalho, sidebar e elementos estáticos 53 vezes. Isso é um problema <strong>arquitetural</strong>, não de inteligência do modelo.`],
+
+                [String.raw`Structured API Architecture`, String.raw`Arquitetura de API estruturada`],
+                [String.raw`The Direct Path to Data`, String.raw`O caminho direto até os dados`],
+                [String.raw`📝 Parse<br>Task`, String.raw`📝 Interpretar<br>tarefa`],
+                [String.raw`📡 API<br>Call`, String.raw`📡 Chamada<br>API`],
+                [String.raw`📦 Structured<br>Response`, String.raw`📦 Resposta<br>estruturada`],
+                [String.raw`✅ Task<br>Complete`, String.raw`✅ Tarefa<br>concluída`],
+                [String.raw`Only 8 API calls — no pixels involved`, String.raw`Apenas 8 chamadas de API, sem pixels envolvidos`],
+                [String.raw`<strong>🟢 The key insight:</strong> Instead of sending 530,000 tokens of screenshots, the API agent sends ~12,000 tokens of structured parameters. It interacts with data — not visual representations of data.`, String.raw`<strong>🟢 O insight principal:</strong> em vez de enviar 530.000 tokens de screenshots, o agente API envia ~12.000 tokens de parâmetros estruturados. Ele interage com dados, não com representações visuais dos dados.`],
+
+                [String.raw`Side-by-Side: Same Task, Two Paths`, String.raw`Lado a lado: mesma tarefa, dois caminhos`],
+                [String.raw`👁️ Vision Agent Path`, String.raw`👁️ Caminho do agente de visão`],
+                [String.raw`📡 API Agent Path`, String.raw`📡 Caminho do agente API`],
+                [String.raw`Why Vision Agents Are So Expensive`, String.raw`Por que agentes de visão são tão caros`],
+                [String.raw`<strong>Redundant Encoding:</strong> Every screenshot encodes the entire viewport — including static elements that haven't changed. A 1080p image can consume 1,000–10,000+ tokens per frame.`, String.raw`<strong>Codificação redundante:</strong> cada screenshot codifica a viewport inteira, incluindo elementos estáticos que não mudaram. Uma imagem 1080p pode consumir 1.000 a 10.000+ tokens por quadro.`],
+                [String.raw`<strong>Linear Cost Scaling:</strong> Costs scale with the number of UI interactions, not task complexity. 53 steps = 53× the visual token cost.`, String.raw`<strong>Escala linear de custo:</strong> os custos escalam com o número de interações na UI, não com a complexidade da tarefa. 53 etapas = 53× o custo dos tokens visuais.`],
+                [String.raw`<strong>Inference Overhead:</strong> Vision-Language Models (VLMs) are inherently more expensive per token than text-only models. Processing pixels requires more compute.`, String.raw`<strong>Sobrecarga de inferência:</strong> modelos visão-linguagem (VLMs) são naturalmente mais caros por token que modelos só de texto. Processar pixels exige mais computação.`],
+                [String.raw`<strong>Error Recovery Costs:</strong> When a vision agent misclicks or misinterprets the UI, it needs even more steps — and more screenshots — to recover.`, String.raw`<strong>Custos de recuperação de erro:</strong> quando um agente de visão clica errado ou interpreta mal a UI, ele precisa de ainda mais etapas e screenshots para se recuperar.`],
+                [String.raw`<strong>💡 Key takeaway:</strong> This isn't a problem better AI can fix. It's an <strong>architectural inefficiency</strong>. Even a perfect VLM would still need to re-encode the screen on every step.`, String.raw`<strong>💡 Ponto principal:</strong> isso não é um problema que uma IA melhor resolve. É uma <strong>ineficiência arquitetural</strong>. Mesmo um VLM perfeito ainda precisaria recodificar a tela a cada etapa.`],
+
+                [String.raw`Why Structured APIs Win`, String.raw`Por que APIs estruturadas vencem`],
+                [String.raw`<strong>Minimal Token Usage:</strong> Only send structured parameters (JSON/text), not pixel grids. 12K tokens vs. 530K tokens.`, String.raw`<strong>Uso mínimo de tokens:</strong> envie apenas parâmetros estruturados (JSON/texto), não grades de pixels. 12K tokens vs. 530K tokens.`],
+                [String.raw`<strong>Direct Data Access:</strong> Skip the visual rendering layer entirely. Interact with the source of truth — the backend data.`, String.raw`<strong>Acesso direto aos dados:</strong> ignore totalmente a camada de renderização visual. Interaja com a fonte da verdade: os dados do backend.`],
+                [String.raw`<strong>Deterministic &amp; Reliable:</strong> API calls either succeed or return clear errors. No "misreading" the screen.`, String.raw`<strong>Determinístico e confiável:</strong> chamadas de API funcionam ou retornam erros claros. Não existe "ler errado" a tela.`],
+                [String.raw`<strong>Blazing Speed:</strong> 20 seconds vs. 17 minutes. No waiting for screenshots, rendering, or visual analysis.`, String.raw`<strong>Velocidade extrema:</strong> 20 segundos vs. 17 minutos. Sem esperar screenshots, renderização ou análise visual.`],
+                [String.raw`<strong>Scalable:</strong> Token costs don't multiply with every UI interaction. The cost is proportional to the data processed, not the visual complexity.`, String.raw`<strong>Escalável:</strong> os custos de tokens não se multiplicam a cada interação na UI. O custo é proporcional aos dados processados, não à complexidade visual.`],
+
+                [String.raw`The 45x Multiplier — Visualized`, String.raw`O multiplicador de 45x, visualizado`],
+                [String.raw`Where the Cost Difference Comes From`, String.raw`De onde vem a diferença de custo`],
+                [String.raw`Token Cost`, String.raw`Custo em tokens`],
+                [String.raw`Time Slower`, String.raw`Mais lento`],
+                [String.raw`Potential Savings`, String.raw`Economia potencial`],
+                [String.raw`Fewer Steps`, String.raw`Menos etapas`],
+                [String.raw`At scale, a company running <strong>10,000 tasks/day</strong> with vision agents could save <strong style="color:var(--success);">~$4,500/day</strong> just by switching to structured APIs (assuming ~$0.01/1K tokens for vision models).`, String.raw`Em escala, uma empresa executando <strong>10.000 tarefas/dia</strong> com agentes de visão poderia economizar <strong style="color:var(--success);">~US$4.500/dia</strong> apenas migrando para APIs estruturadas (assumindo ~US$0,01/1K tokens para modelos de visão).`],
+
+                [String.raw`The Reliability Gap`, String.raw`A lacuna de confiabilidade`],
+                [String.raw`Vision Agents Miss What They Can't See`, String.raw`Agentes de visão perdem o que não conseguem ver`],
+                [String.raw`In the benchmark, the vision agent <strong>missed 1 out of 4 reviews</strong> because it was outside the visible viewport. The agent had no concept of "scrolling to find more data" unless explicitly instructed — and even then, it might miss things.`, String.raw`No benchmark, o agente de visão <strong>perdeu 1 de 4 avaliações</strong> porque ela estava fora da viewport visível. O agente não tinha o conceito de "rolar para encontrar mais dados" sem instrução explícita e, mesmo assim, poderia deixar algo passar.`],
+                [String.raw`<strong>🔴 Vision Agent Failure Mode:</strong> Out-of-view data is invisible. Pagination, scrollable lists, and hidden UI elements create blind spots. The agent only knows what's in the screenshot.`, String.raw`<strong>🔴 Modo de falha do agente de visão:</strong> dados fora da tela são invisíveis. Paginação, listas roláveis e elementos ocultos criam pontos cegos. O agente só conhece o que está no screenshot.`],
+                [String.raw`<strong>🟢 API Agent Advantage:</strong> An API call like <code>GET /reviews?customer_id=42&amp;status=pending</code> returns <em>all</em> matching records — regardless of how they'd be displayed on screen. Nothing is missed.`, String.raw`<strong>🟢 Vantagem do agente API:</strong> uma chamada como <code>GET /reviews?customer_id=42&amp;status=pending</code> retorna <em>todos</em> os registros correspondentes, independentemente de como seriam exibidos na tela. Nada fica para trás.`],
+
+                [String.raw`It's Not About AI Intelligence`, String.raw`Não é sobre inteligência da IA`],
+                [String.raw`Better Models Won't Fix This`, String.raw`Modelos melhores não corrigem isso`],
+                [String.raw`A critical insight from the study: this cost disparity <strong>is not due to a lack of AI capability</strong>. Even if you had a perfect, omniscient vision model:`, String.raw`Um insight crítico do estudo: essa diferença de custo <strong>não vem de falta de capacidade da IA</strong>. Mesmo que você tivesse um modelo de visão perfeito e onisciente:`],
+                [String.raw`It would <strong>still</strong> need to receive a screenshot for each step`, String.raw`Ele <strong>ainda</strong> precisaria receber um screenshot a cada etapa`],
+                [String.raw`Each screenshot <strong>still</strong> costs 1,000–10,000+ tokens to encode`, String.raw`Cada screenshot <strong>ainda</strong> custaria 1.000 a 10.000+ tokens para codificar`],
+                [String.raw`53 steps <strong>still</strong> means 53× the visual token cost`, String.raw`53 etapas <strong>ainda</strong> significariam 53× o custo dos tokens visuais`],
+                [String.raw`<strong>⚠️ The real problem is architectural:</strong> Costs scale with the <em>number of steps</em> in a vision loop, not with the <em>intelligence</em> of the model. A smarter model doesn't reduce the number of pixels in a screenshot.`, String.raw`<strong>⚠️ O problema real é arquitetural:</strong> os custos escalam com o <em>número de etapas</em> em um loop de visão, não com a <em>inteligência</em> do modelo. Um modelo mais inteligente não reduz o número de pixels em um screenshot.`],
+
+                [String.raw`The Solution Spectrum`, String.raw`O espectro de soluções`],
+                [String.raw`From Pure Vision to Pure API`, String.raw`De visão pura a API pura`],
+                [String.raw`There's a whole range of options between "screenshot everything" and "pure API calls." The key is knowing <strong>when to use which approach</strong>.`, String.raw`Existe uma faixa inteira de opções entre "tirar screenshot de tudo" e "usar apenas chamadas de API". O segredo é saber <strong>quando usar cada abordagem</strong>.`],
+                [String.raw`<strong>Vision Agent</strong><br>Most expensive<br>Works on anything`, String.raw`<strong>Agente de Visão</strong><br>Mais caro<br>Funciona em qualquer sistema`],
+                [String.raw`<strong>DOM-Native</strong><br>10x cheaper<br>Web-only`, String.raw`<strong>Nativo de DOM</strong><br>10x mais barato<br>Apenas web`],
+                [String.raw`<strong>Structured Repr.</strong><br>Compact UI descriptions`, String.raw`<strong>Representação estrut.</strong><br>Descrições compactas da UI`],
+                [String.raw`<strong>Structured API</strong><br>45x cheaper<br>Needs API access`, String.raw`<strong>API estruturada</strong><br>45x mais barata<br>Exige acesso à API`],
+                [String.raw`Vision agents should be a <strong>last resort</strong> for systems you control.`, String.raw`Agentes de visão devem ser o <strong>último recurso</strong> para sistemas que você controla.`],
+
+                [String.raw`Solution #1: Auto-Generated APIs`, String.raw`Solução #1: APIs geradas automaticamente`],
+                [String.raw`Turn Your UI Into an API Automatically`, String.raw`Transforme sua UI em uma API automaticamente`],
+                [String.raw`Frameworks exist that <strong>compile your UI code into backend APIs</strong>, giving AI agents direct access to the same logic behind your buttons and forms — without manually writing API endpoints.`, String.raw`Já existem frameworks que <strong>compilam o código da sua UI em APIs de backend</strong>, dando aos agentes de IA acesso direto à mesma lógica por trás de botões e formulários, sem escrever endpoints manualmente.`],
+                [String.raw`<strong>🟢 How it works:</strong> The framework analyzes your frontend code (React, Vue, etc.), identifies all interactive elements and their associated logic, and auto-generates corresponding API endpoints. The AI agent can then call <code>clickButton('submit')</code> as an API — not a pixel coordinate.`, String.raw`<strong>🟢 Como funciona:</strong> o framework analisa seu código de frontend (React, Vue etc.), identifica todos os elementos interativos e a lógica associada, e gera endpoints de API correspondentes. O agente de IA pode então chamar <code>clickButton('submit')</code> como uma API, não como uma coordenada de pixel.`],
+                [String.raw`Example: The Reflex benchmark used <code>EventHandlerAPIPlugin</code> to automatically expose UI event handlers as callable API tools.`, String.raw`Exemplo: o benchmark Reflex usou <code>EventHandlerAPIPlugin</code> para expor automaticamente manipuladores de eventos da UI como ferramentas de API chamáveis.`],
+
+                [String.raw`Solution #2: DOM-Native Agents`, String.raw`Solução #2: agentes nativos de DOM`],
+                [String.raw`Read the Code, Not the Pixels`, String.raw`Leia o código, não os pixels`],
+                [String.raw`Instead of analyzing screenshots, <strong>DOM-native agents</strong> read the underlying HTML/DOM structure of a webpage. This is:`, String.raw`Em vez de analisar screenshots, <strong>agentes nativos de DOM</strong> leem a estrutura HTML/DOM subjacente de uma página. Isso é:`],
+                [String.raw`Cheaper than Vision`, String.raw`Mais barato que visão`],
+                [String.raw`Faster`, String.raw`Mais rápido`],
+                [String.raw`Than Screenshots`, String.raw`Que screenshots`],
+                [String.raw`More`, String.raw`Mais`],
+                [String.raw`Secure`, String.raw`Seguro`],
+                [String.raw`The DOM is a structured tree — much more token-efficient than a pixel grid. The agent sees <code>&lt;button id="submit"&gt;Save&lt;/button&gt;</code> instead of decoding pixels that might represent a button.`, String.raw`O DOM é uma árvore estruturada, muito mais eficiente em tokens do que uma grade de pixels. O agente vê <code>&lt;button id="submit"&gt;Save&lt;/button&gt;</code> em vez de decodificar pixels que talvez representem um botão.`],
+
+                [String.raw`Solution #3: Structured Screen Representations`, String.raw`Solução #3: representações estruturadas da tela`],
+                [String.raw`Compact Descriptions Instead of Pixels`, String.raw`Descrições compactas em vez de pixels`],
+                [String.raw`Tools like <strong>OmniParser</strong> and <strong>SiFR</strong> (Structured Interaction Format) convert UI screenshots into compact, text-based descriptions before sending them to the AI model.`, String.raw`Ferramentas como <strong>OmniParser</strong> e <strong>SiFR</strong> (Structured Interaction Format) convertem screenshots da UI em descrições compactas baseadas em texto antes de enviá-las ao modelo de IA.`],
+
+                [String.raw`Solution #4: Token-Saving Techniques`, String.raw`Solução #4: técnicas para economizar tokens`],
+                [String.raw`Simple Fixes That Add Up`, String.raw`Ajustes simples que somam`],
+                [String.raw`<strong>Downsize Screenshots:</strong> Reducing resolution before sending to the model can cut token usage by <strong>75%</strong> without losing important text.`, String.raw`<strong>Reduzir screenshots:</strong> diminuir a resolução antes de enviar ao modelo pode cortar o uso de tokens em <strong>75%</strong> sem perder texto importante.`],
+                [String.raw`<strong>Region-of-Interest Cropping:</strong> Only send the relevant portion of the screen (e.g., the form being filled, not the entire dashboard).`, String.raw`<strong>Recorte por região de interesse:</strong> envie apenas a parte relevante da tela (por exemplo, o formulário sendo preenchido, não o dashboard inteiro).`],
+                [String.raw`<strong>Frame Differencing:</strong> Only send pixels that <em>changed</em> since the last screenshot, drastically reducing redundant data.`, String.raw`<strong>Diferença entre quadros:</strong> envie apenas os pixels que <em>mudaram</em> desde o último screenshot, reduzindo drasticamente dados redundantes.`],
+                [String.raw`<strong>Intelligent Caching:</strong> Cache the model's understanding of static UI elements so they don't need to be re-analyzed.`, String.raw`<strong>Cache inteligente:</strong> armazene o entendimento do modelo sobre elementos estáticos da UI para que eles não precisem ser reanalisados.`],
+
+                [String.raw`Solution #5: Smarter AI Models`, String.raw`Solução #5: modelos de IA mais inteligentes`],
+                [String.raw`Efficiency Gains from New Architectures`, String.raw`Ganhos de eficiência com novas arquiteturas`],
+                [String.raw`Newer vision-language models are learning to <strong>visually ground themselves more efficiently</strong>:`, String.raw`Modelos visão-linguagem mais recentes estão aprendendo a <strong>se ancorar visualmente com mais eficiência</strong>:`],
+                [String.raw`Fewer Visual Tokens`, String.raw`Menos tokens visuais`],
+                [String.raw`Speed Improvement`, String.raw`Ganho de velocidade`],
+                [String.raw`These models use techniques like <strong>visual token pruning</strong> — identifying and discarding redundant visual information before the expensive inference step. While this helps, it doesn't solve the fundamental architectural problem.`, String.raw`Esses modelos usam técnicas como <strong>poda de tokens visuais</strong>, identificando e descartando informação visual redundante antes da etapa cara de inferência. Isso ajuda, mas não resolve o problema arquitetural fundamental.`],
+
+                [String.raw`Prompting an API Agent`, String.raw`Criando prompts para um agente API`],
+                [String.raw`The Hermes Agent Example`, String.raw`O exemplo do agente Hermes`],
+                [String.raw`Prompting a structured API agent is fundamentally different from prompting a vision agent. You're giving a developer a <strong>technical manual</strong>, not guiding a "digital driver."`, String.raw`Criar prompts para um agente de API estruturada é fundamentalmente diferente de criar prompts para um agente de visão. Você está dando a um desenvolvedor um <strong>manual técnico</strong>, não guiando um "motorista digital".`],
+                [String.raw`<strong>🟢 Key Principles:</strong> <br>1. Define a strict professional identity (e.g., "You are a back-end automation agent") <br>2. Use the model's native function-calling format with typed tool definitions <br>3. Break tasks into explicit, numbered step-by-step algorithms <br>4. Bind each step to a specific API tool with hardcoded constraints`, String.raw`<strong>🟢 Princípios-chave:</strong> <br>1. Defina uma identidade profissional estrita (ex.: "Você é um agente de automação back-end") <br>2. Use o formato nativo de function calling do modelo com definições de ferramentas tipadas <br>3. Divida tarefas em algoritmos explícitos, numerados e passo a passo <br>4. Vincule cada etapa a uma ferramenta de API específica com restrições fixas`],
+
+                [String.raw`Example: Hermes Agent Prompt`, String.raw`Exemplo: prompt do agente Hermes`],
+                [String.raw`Setting Up a Structured API Agent`, String.raw`Configurando um agente de API estruturada`],
+                [String.raw`Blueprint Architecture`, String.raw`Arquitetura de referência`],
+                [String.raw`Advanced: Production Considerations`, String.raw`Avançado: considerações de produção`],
+                [String.raw`<strong>Centralized Control Plane:</strong> Frameworks like <strong>AgentField</strong> deploy AI agents as microservices with centralized routing, memory, and coordination.`, String.raw`<strong>Plano de controle centralizado:</strong> frameworks como <strong>AgentField</strong> implantam agentes de IA como microsserviços com roteamento, memória e coordenação centralizados.`],
+                [String.raw`<strong>Persistent Workers:</strong> Deploy API agents as always-on workers that connect to Slack, Discord, or Telegram for natural language interaction with backend tools.`, String.raw`<strong>Workers persistentes:</strong> implante agentes API como workers sempre ativos que se conectam ao Slack, Discord ou Telegram para interação em linguagem natural com ferramentas de backend.`],
+                [String.raw`<strong>Three-Tier Prompting:</strong> Use a Base Prompt (core behavior) + Scene Prompt (task-specific logic) + Dynamic Prompt (real-time context from memory).`, String.raw`<strong>Prompting em três camadas:</strong> use um Prompt Base (comportamento central) + Prompt de Cena (lógica específica da tarefa) + Prompt Dinâmico (contexto em tempo real vindo da memória).`],
+                [String.raw`<strong>Error Handling &amp; Logging:</strong> Implement structured error logging so agents can self-correct or escalate issues cleanly.`, String.raw`<strong>Tratamento de erros e logs:</strong> implemente logs de erro estruturados para que os agentes possam se autocorrigir ou escalar problemas de forma limpa.`],
+                [String.raw`<strong>Security:</strong> API agents need proper authentication, rate limiting, and scope restrictions — but they're inherently more auditable than vision agents.`, String.raw`<strong>Segurança:</strong> agentes API precisam de autenticação adequada, rate limiting e restrições de escopo, mas são inerentemente mais auditáveis que agentes de visão.`],
+
+                [String.raw`Summary &amp; Key Takeaways`, String.raw`Resumo e principais aprendizados`],
+                [String.raw`<strong>✅ Structured APIs are 45x cheaper</strong> and <strong>50x faster</strong> than vision-based agents for the same task.`, String.raw`<strong>✅ APIs estruturadas são 45x mais baratas</strong> e <strong>50x mais rápidas</strong> que agentes baseados em visão para a mesma tarefa.`],
+                [String.raw`<strong>⚠️ Vision agents are a last resort</strong> for systems you control. They work on anything but are prohibitively expensive at scale.`, String.raw`<strong>⚠️ Agentes de visão são o último recurso</strong> para sistemas que você controla. Eles funcionam em qualquer coisa, mas são proibitivamente caros em escala.`],
+                [String.raw`<strong>🔧 The solution spectrum</strong> ranges from auto-generated APIs to DOM-native agents to structured screen representations — offering <strong>up to 98% cost savings</strong>.`, String.raw`<strong>🔧 O espectro de soluções</strong> vai de APIs geradas automaticamente a agentes nativos de DOM e representações estruturadas da tela, oferecendo <strong>até 98% de economia</strong>.`],
+                [String.raw`<strong>🧠 Better AI won't fix this:</strong> The problem is architectural, not about model intelligence. Costs scale with steps, not smarts.`, String.raw`<strong>🧠 IA melhor não resolve isso:</strong> o problema é arquitetural, não de inteligência do modelo. Os custos escalam com etapas, não com esperteza.`],
+                [String.raw`Build for efficiency. Your wallet will thank you. 💚`, String.raw`Construa para eficiência. Seu orçamento agradece. 💚`]
+            ].map(([source, translation]) => [normalizeMarkup(source), translation]));
+
+            const translatedTitle = 'API Estruturada: A arquitetura de agentes de IA 45x mais eficiente';
+            const defaultTitle = document.title;
+            const translatableElements = Array.from(document.querySelectorAll([
+                '.slide h1',
+                '.slide h2',
+                '.slide h3',
+                '.slide p',
+                '.slide li',
+                '.slide th',
+                '.slide td',
+                '.slide .tag',
+                '.slide .stat-value',
+                '.slide .stat-label',
+                '.slide .highlight-box',
+                '.slide .flow-box',
+                '.slide .flow-diagram span:not(.flow-arrow)',
+                '.slide .spectrum-item'
+            ].join(','))).filter((element) => !element.closest('.code-block'));
+
+            translatableElements.forEach((element) => {
+                element.dataset.i18nSource = normalizeMarkup(element.innerHTML);
+            });
+
+            function getInitialLanguage() {
+                const requestedLanguage = new URLSearchParams(window.location.search).get('lang');
+                if (requestedLanguage === 'pt' || requestedLanguage === 'en') {
+                    return requestedLanguage;
+                }
+                try {
+                    return localStorage.getItem(languageStorageKey) || 'en';
+                } catch (error) {
+                    return 'en';
+                }
+            }
+
+            function saveLanguage(lang) {
+                try {
+                    localStorage.setItem(languageStorageKey, lang);
+                } catch (error) {
+                    // Ignore storage failures in private or locked-down browsers.
+                }
+            }
+
+            function setLanguage(lang) {
+                const nextLang = lang === 'pt' ? 'pt' : 'en';
+                document.documentElement.lang = nextLang === 'pt' ? 'pt-BR' : 'en';
+                document.title = nextLang === 'pt' ? translatedTitle : defaultTitle;
+                prevBtn.title = nextLang === 'pt' ? 'Anterior' : 'Previous';
+                nextBtn.title = nextLang === 'pt' ? 'Próximo' : 'Next';
+
+                translatableElements.forEach((element) => {
+                    const source = element.dataset.i18nSource;
+                    element.innerHTML = nextLang === 'pt' ? (ptText.get(source) || source) : source;
+                });
+
+                languageButtons.forEach((button) => {
+                    const isActive = button.dataset.lang === nextLang;
+                    button.classList.toggle('active', isActive);
+                    button.setAttribute('aria-pressed', String(isActive));
+                });
+                saveLanguage(nextLang);
+            }
+
+            languageButtons.forEach((button) => {
+                button.addEventListener('click', () => setLanguage(button.dataset.lang));
+            });
 
             // Create dots
             for (let i = 0; i < totalSlides; i++) {
@@ -1304,6 +1613,7 @@
             }, { passive: true });
 
             // Initialize
+            setLanguage(getInitialLanguage());
             updateUI();
             slides[0].classList.add('active');
             slides[0].querySelector('.slide-number').textContent = `01 / ${totalSlides}`;

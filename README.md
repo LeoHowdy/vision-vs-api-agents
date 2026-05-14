@@ -5,6 +5,8 @@ An interactive, animated slide deck explaining why **Structured API agents** are
 ## 🚀 Live Demo
 [View the presentation](https://leohowdy.github.io/vision-vs-api-agents/)
 
+Portuguese version: [Abrir em português](https://leohowdy.github.io/vision-vs-api-agents/?lang=pt)
+
 ## 📖 What You'll Learn
 - The shocking cost difference between vision agents and structured API agents
 - Why pixel‑based automation is architecturally inefficient
@@ -27,6 +29,7 @@ An interactive, animated slide deck explaining why **Structured API agents** are
 
 ## 📄 Features
 - 26 animated slides with smooth transitions
+- English / Brazilian Portuguese language switcher
 - Responsive design (works on desktop, tablet, mobile)
 - Code snippets, comparison tables, flow diagrams, and stat cards
 - No external dependencies – pure HTML, CSS, and vanilla JavaScript

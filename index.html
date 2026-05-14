@@ -518,6 +518,38 @@
             background: var(--accent);
             color: #fff;
         }
+        .support-link {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 150;
+            min-height: 38px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 14px;
+            background: rgba(20, 20, 31, 0.88);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            box-shadow: var(--shadow);
+            color: var(--text);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            text-decoration: none;
+            backdrop-filter: blur(10px);
+            transition: all 0.2s ease;
+        }
+        .support-link:hover {
+            background: var(--warning);
+            border-color: var(--warning);
+            color: #18130a;
+            transform: translateY(-1px);
+        }
+        .support-icon {
+            font-size: 0.95rem;
+            line-height: 1;
+        }
 
         /* Animations for elements within slides */
         .fade-in-up {
@@ -605,6 +637,13 @@
                 height: 28px;
                 font-size: 0.68rem;
             }
+            .support-link {
+                top: 10px;
+                right: 10px;
+                min-height: 36px;
+                padding: 0 11px;
+                font-size: 0.7rem;
+            }
         }
     </style>
 </head>
@@ -616,6 +655,11 @@
         <button class="lang-btn active" type="button" data-lang="en" aria-pressed="true">EN</button>
         <button class="lang-btn" type="button" data-lang="pt" aria-pressed="false">PT</button>
     </div>
+
+    <a class="support-link" id="supportLink" href="https://buymeacoffee.com/leoamota" target="_blank" rel="noopener noreferrer" title="Buy me a coffee" aria-label="Buy me a coffee">
+        <span class="support-icon" aria-hidden="true">☕</span>
+        <span id="supportLabel">Buy me a coffee</span>
+    </a>
 
     <div class="presentation" id="presentation">
 
@@ -1221,6 +1265,8 @@
             const navDots = document.getElementById('navDots');
             const progressBar = document.getElementById('progressBar');
             const languageButtons = document.querySelectorAll('.lang-btn');
+            const supportLink = document.getElementById('supportLink');
+            const supportLabel = document.getElementById('supportLabel');
             const languageStorageKey = 'structured-api-deck-language';
 
             function normalizeMarkup(markup) {
@@ -1464,6 +1510,9 @@
                 document.title = nextLang === 'pt' ? translatedTitle : defaultTitle;
                 prevBtn.title = nextLang === 'pt' ? 'Anterior' : 'Previous';
                 nextBtn.title = nextLang === 'pt' ? 'Próximo' : 'Next';
+                supportLabel.textContent = nextLang === 'pt' ? 'Apoiar projeto' : 'Buy me a coffee';
+                supportLink.title = nextLang === 'pt' ? 'Apoiar projeto' : 'Buy me a coffee';
+                supportLink.setAttribute('aria-label', supportLink.title);
 
                 translatableElements.forEach((element) => {
                     const source = element.dataset.i18nSource;

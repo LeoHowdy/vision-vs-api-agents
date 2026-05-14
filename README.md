@@ -10,6 +10,19 @@ Portuguese version: [Abrir em português](https://leohowdy.github.io/vision-vs-a
 ## ☕ Support
 [Buy me a coffee](https://buymeacoffee.com/leoamota)
 
+## 🤖 Agent-Readable Brief
+Send an agent to:
+
+```text
+https://leohowdy.github.io/vision-vs-api-agents/llms.txt
+```
+
+Structured facts, slide summaries, and shareable copy are available at:
+
+```text
+https://leohowdy.github.io/vision-vs-api-agents/agent.json
+```
+
 ## 📖 What You'll Learn
 - The shocking cost difference between vision agents and structured API agents
 - Why pixel‑based automation is architecturally inefficient

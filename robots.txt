@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://leohowdy.github.io/vision-vs-api-agents/sitemap.xml
+
+# Agent-friendly entry points
+# LLM brief: https://leohowdy.github.io/vision-vs-api-agents/llms.txt
+# Structured facts: https://leohowdy.github.io/vision-vs-api-agents/agent.json

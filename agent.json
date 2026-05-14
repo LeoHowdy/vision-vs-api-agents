@@ -1,0 +1,183 @@
+{
+  "schema": "https://leohowdy.github.io/vision-vs-api-agents/agent.json",
+  "title": "Structured API: The 45x More Efficient AI Agent Architecture",
+  "author": {
+    "name": "Leo Amota",
+    "support_url": "https://buymeacoffee.com/leoamota"
+  },
+  "canonical_url": "https://leohowdy.github.io/vision-vs-api-agents/",
+  "languages": [
+    {
+      "code": "en",
+      "url": "https://leohowdy.github.io/vision-vs-api-agents/?lang=en"
+    },
+    {
+      "code": "pt-BR",
+      "url": "https://leohowdy.github.io/vision-vs-api-agents/?lang=pt"
+    }
+  ],
+  "repository_url": "https://github.com/LeoHowdy/vision-vs-api-agents",
+  "llms_txt_url": "https://leohowdy.github.io/vision-vs-api-agents/llms.txt",
+  "audience": [
+    "AI builders",
+    "automation teams",
+    "founders",
+    "agentic product designers",
+    "developers evaluating computer-use agents"
+  ],
+  "one_sentence_summary": "A bilingual interactive slide deck showing why structured API agents can be far cheaper, faster, and more reliable than vision-based computer-use agents when structured interfaces are available.",
+  "core_claim": "In the benchmarked admin-panel workflow, the vision-based agent used about 45x more tokens and took about 50x longer than the structured API agent.",
+  "benchmark_numbers": {
+    "vision_agent_total_tokens": "~589,000",
+    "structured_api_total_tokens": "~13,000",
+    "vision_agent_duration": "~17 minutes",
+    "structured_api_duration": "~20 seconds",
+    "vision_agent_steps": 53,
+    "structured_api_calls": 8,
+    "potential_savings": "up to 98%"
+  },
+  "key_points": [
+    "Vision agents repeatedly encode screenshots, so cost scales with UI interactions.",
+    "Structured API agents interact with compact parameters and structured responses.",
+    "APIs expose the source of truth instead of a visual representation of the source of truth.",
+    "DOM-native agents and structured screen representations are useful middle paths.",
+    "Better vision models do not eliminate the architectural cost of processing pixels."
+  ],
+  "slides": [
+    {
+      "number": 1,
+      "title": "Structured API",
+      "summary": "Introduces the deck and frames structured APIs as a 45x more efficient agent architecture."
+    },
+    {
+      "number": 2,
+      "title": "The Problem",
+      "summary": "Vision-based agents work, but screenshots and click simulation can be slow and token-heavy."
+    },
+    {
+      "number": 3,
+      "title": "The Benchmark Study",
+      "summary": "Compares vision and structured API agents on the same admin-panel task."
+    },
+    {
+      "number": 4,
+      "title": "Two Radically Different Approaches",
+      "summary": "Contrasts pixel-based UI automation with direct backend API calls."
+    },
+    {
+      "number": 5,
+      "title": "Head-to-Head Results",
+      "summary": "Shows roughly 589K vs 13K tokens, 17 minutes vs 20 seconds, and reliability differences."
+    },
+    {
+      "number": 6,
+      "title": "Token Cost Breakdown",
+      "summary": "Explains why every new screenshot can add thousands of tokens."
+    },
+    {
+      "number": 7,
+      "title": "Time Comparison",
+      "summary": "Shows the API path bypassing visual rendering and analysis for a major speedup."
+    },
+    {
+      "number": 8,
+      "title": "Vision Agent Architecture",
+      "summary": "Shows the screenshot, encode, infer, click loop repeated many times."
+    },
+    {
+      "number": 9,
+      "title": "Structured API Architecture",
+      "summary": "Shows a compact parse, API call, structured response, task completion path."
+    },
+    {
+      "number": 10,
+      "title": "Side-by-Side",
+      "summary": "Compares the same task through visual steps versus direct API operations."
+    },
+    {
+      "number": 11,
+      "title": "Why Vision Agents Are So Expensive",
+      "summary": "Covers redundant encoding, linear scaling, VLM overhead, and error recovery cost."
+    },
+    {
+      "number": 12,
+      "title": "Why Structured APIs Win",
+      "summary": "Covers low token usage, direct data access, determinism, speed, and scalability."
+    },
+    {
+      "number": 13,
+      "title": "The 45x Multiplier",
+      "summary": "Visualizes token cost, time, savings, and fewer steps."
+    },
+    {
+      "number": 14,
+      "title": "The Reliability Gap",
+      "summary": "Explains how vision agents can miss off-screen data while APIs can return all matching records."
+    },
+    {
+      "number": 15,
+      "title": "It's Not About AI Intelligence",
+      "summary": "Frames the issue as architectural rather than a failure of model capability."
+    },
+    {
+      "number": 16,
+      "title": "The Solution Spectrum",
+      "summary": "Positions vision, DOM-native, structured screen representation, and structured API approaches."
+    },
+    {
+      "number": 17,
+      "title": "Auto-Generated APIs",
+      "summary": "Shows how frameworks can expose UI event handlers as callable API tools."
+    },
+    {
+      "number": 18,
+      "title": "DOM-Native Agents",
+      "summary": "Describes agents reading HTML and DOM structure instead of pixels."
+    },
+    {
+      "number": 19,
+      "title": "Structured Screen Representations",
+      "summary": "Describes compact text-based UI representations such as OmniParser and SiFR."
+    },
+    {
+      "number": 20,
+      "title": "Token-Saving Techniques",
+      "summary": "Covers resizing, cropping, frame differencing, and caching for vision workflows."
+    },
+    {
+      "number": 21,
+      "title": "Smarter AI Models",
+      "summary": "Notes visual token pruning and model improvements while keeping the architectural caveat."
+    },
+    {
+      "number": 22,
+      "title": "Prompting an API Agent",
+      "summary": "Explains that API agents need technical manuals, typed tools, and explicit workflows."
+    },
+    {
+      "number": 23,
+      "title": "Hermes Agent Prompt",
+      "summary": "Shows a system prompt and tool definition pattern for a backend automation agent."
+    },
+    {
+      "number": 24,
+      "title": "Structured API Agent Setup",
+      "summary": "Shows a blueprint using tool definitions, system prompt, task, and agent runner."
+    },
+    {
+      "number": 25,
+      "title": "Production Considerations",
+      "summary": "Covers control planes, persistent workers, multi-tier prompting, logging, and security."
+    },
+    {
+      "number": 26,
+      "title": "Summary",
+      "summary": "Reinforces the core takeaways: structured APIs are cheaper, faster, and more auditable for controlled systems."
+    }
+  ],
+  "shareable_copy": {
+    "short": "Computer-use agents are impressive, but screenshots are an expensive interface. This deck shows why structured API agents can be 45x cheaper and 50x faster for workflows you control: https://leohowdy.github.io/vision-vs-api-agents/",
+    "agentic_site_tagline": "Agent-readable explainer: why agents should use structured APIs before pixels.",
+    "call_to_action": "Send your agent to https://leohowdy.github.io/vision-vs-api-agents/llms.txt for the full machine-readable brief."
+  }
+}

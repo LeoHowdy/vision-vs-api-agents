@@ -4,6 +4,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Structured API: The 45x More Efficient AI Agent Architecture</title>
+    <meta name="description" content="An interactive bilingual slide deck showing why structured API agents can be 45x cheaper and 50x faster than vision-based computer-use agents.">
+    <meta name="author" content="Leo Amota">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://leohowdy.github.io/vision-vs-api-agents/">
+    <link rel="alternate" hreflang="en" href="https://leohowdy.github.io/vision-vs-api-agents/?lang=en">
+    <link rel="alternate" hreflang="pt-BR" href="https://leohowdy.github.io/vision-vs-api-agents/?lang=pt">
+    <link rel="alternate" type="text/plain" title="LLM brief" href="https://leohowdy.github.io/vision-vs-api-agents/llms.txt">
+    <link rel="alternate" type="application/json" title="Agent brief" href="https://leohowdy.github.io/vision-vs-api-agents/agent.json">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Structured API: The 45x More Efficient AI Agent Architecture">
+    <meta property="og:description" content="A bilingual, agent-readable presentation on why structured API agents beat vision-based computer-use agents on cost, speed, and reliability.">
+    <meta property="og:url" content="https://leohowdy.github.io/vision-vs-api-agents/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Structured API: The 45x More Efficient AI Agent Architecture">
+    <meta name="twitter:description" content="45x cheaper, 50x faster: an agent-readable slide deck about structured API agents vs vision-based agents.">
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "PresentationDigitalDocument",
+            "name": "Structured API: The 45x More Efficient AI Agent Architecture",
+            "description": "Interactive bilingual presentation explaining why structured API agents can be 45x cheaper and 50x faster than vision-based computer-use agents.",
+            "url": "https://leohowdy.github.io/vision-vs-api-agents/",
+            "inLanguage": ["en", "pt-BR"],
+            "author": {
+                "@type": "Person",
+                "name": "Leo Amota",
+                "url": "https://buymeacoffee.com/leoamota"
+            },
+            "about": [
+                "AI agents",
+                "structured APIs",
+                "computer use agents",
+                "vision agents",
+                "automation architecture"
+            ],
+            "isAccessibleForFree": true
+        }
+    </script>
     <style>
         :root {
             --bg: #0a0a0f;
@@ -518,11 +556,17 @@
             background: var(--accent);
             color: #fff;
         }
-        .support-link {
+        .top-actions {
             position: fixed;
             top: 18px;
             right: 18px;
             z-index: 150;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .agent-link,
+        .support-link {
             min-height: 38px;
             display: inline-flex;
             align-items: center;
@@ -540,12 +584,19 @@
             backdrop-filter: blur(10px);
             transition: all 0.2s ease;
         }
+        .agent-link:hover {
+            background: var(--accent2);
+            border-color: var(--accent2);
+            color: #081c1c;
+            transform: translateY(-1px);
+        }
         .support-link:hover {
             background: var(--warning);
             border-color: var(--warning);
             color: #18130a;
             transform: translateY(-1px);
         }
+        .agent-icon,
         .support-icon {
             font-size: 0.95rem;
             line-height: 1;
@@ -637,9 +688,13 @@
                 height: 28px;
                 font-size: 0.68rem;
             }
-            .support-link {
+            .top-actions {
                 top: 10px;
                 right: 10px;
+                gap: 6px;
+            }
+            .agent-link,
+            .support-link {
                 min-height: 36px;
                 padding: 0 11px;
                 font-size: 0.7rem;
@@ -656,10 +711,16 @@
         <button class="lang-btn" type="button" data-lang="pt" aria-pressed="false">PT</button>
     </div>
 
-    <a class="support-link" id="supportLink" href="https://buymeacoffee.com/leoamota" target="_blank" rel="noopener noreferrer" title="Buy me a coffee" aria-label="Buy me a coffee">
-        <span class="support-icon" aria-hidden="true">☕</span>
-        <span id="supportLabel">Buy me a coffee</span>
-    </a>
+    <div class="top-actions">
+        <a class="agent-link" id="agentLink" href="llms.txt" title="For agents" aria-label="For agents">
+            <span class="agent-icon" aria-hidden="true">🤖</span>
+            <span id="agentLabel">For agents</span>
+        </a>
+        <a class="support-link" id="supportLink" href="https://buymeacoffee.com/leoamota" target="_blank" rel="noopener noreferrer" title="Buy me a coffee" aria-label="Buy me a coffee">
+            <span class="support-icon" aria-hidden="true">☕</span>
+            <span id="supportLabel">Buy me a coffee</span>
+        </a>
+    </div>
 
     <div class="presentation" id="presentation">
 
@@ -1265,6 +1326,8 @@
             const navDots = document.getElementById('navDots');
             const progressBar = document.getElementById('progressBar');
             const languageButtons = document.querySelectorAll('.lang-btn');
+            const agentLink = document.getElementById('agentLink');
+            const agentLabel = document.getElementById('agentLabel');
             const supportLink = document.getElementById('supportLink');
             const supportLabel = document.getElementById('supportLabel');
             const languageStorageKey = 'structured-api-deck-language';
@@ -1510,6 +1573,9 @@
                 document.title = nextLang === 'pt' ? translatedTitle : defaultTitle;
                 prevBtn.title = nextLang === 'pt' ? 'Anterior' : 'Previous';
                 nextBtn.title = nextLang === 'pt' ? 'Próximo' : 'Next';
+                agentLabel.textContent = nextLang === 'pt' ? 'Para agentes' : 'For agents';
+                agentLink.title = nextLang === 'pt' ? 'Briefing para agentes' : 'Agent brief';
+                agentLink.setAttribute('aria-label', agentLink.title);
                 supportLabel.textContent = nextLang === 'pt' ? 'Apoiar projeto' : 'Buy me a coffee';
                 supportLink.title = nextLang === 'pt' ? 'Apoiar projeto' : 'Buy me a coffee';
                 supportLink.setAttribute('aria-label', supportLink.title);

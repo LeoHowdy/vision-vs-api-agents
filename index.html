@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Structured API: The 45x More Efficient AI Agent Architecture</title>
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #14141f;
+            --surface2: #1a1a2e;
+            --accent: #6c5ce7;
+            --accent2: #00cec9;
+            --danger: #e74c3c;
+            --warning: #fdcb6e;
+            --success: #00b894;
+            --text: #e0e0e8;
+            --text2: #a0a0b8;
+            --text3: #707088;
+            --border: #252540;
+            --code-bg: #0d0d1a;
+            --gradient1: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            --gradient2: linear-gradient(135deg, #00cec9, #00b894);
+            --gradient3: linear-gradient(135deg, #e74c3c, #e17055);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --radius: 16px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Presentation Container */
+        .presentation {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Slide */
+        .slide {
+            position: absolute;
+            width: 90%;
+            max-width: 1000px;
+            height: 85%;
+            max-height: 650px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            padding: 48px 56px;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateX(60px) scale(0.94);
+            transition: all 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+            pointer-events: none;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+            pointer-events: all;
+            z-index: 10;
+        }
+        .slide.exit-left {
+            opacity: 0;
+            transform: translateX(-60px) scale(0.94);
+        }
+        .slide.exit-right {
+            opacity: 0;
+            transform: translateX(60px) scale(0.94);
+        }
+
+        /* Scrollbar */
+        .slide::-webkit-scrollbar {
+            width: 5px;
+        }
+        .slide::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .slide::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        /* Slide Elements */
+        .slide-number {
+            position: absolute;
+            top: 20px;
+            right: 28px;
+            font-size: 0.75rem;
+            color: var(--text3);
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+        .slide-icon {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            display: inline-block;
+            animation: floatIcon 3s ease-in-out infinite;
+        }
+        @keyframes floatIcon {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        .slide h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: var(--gradient1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }
+        .slide h1.accent2 {
+            background: var(--gradient2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .slide h1.accent3 {
+            background: var(--gradient3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .slide h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+        }
+        .slide h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--accent2);
+            margin: 16px 0 6px;
+            letter-spacing: -0.01em;
+        }
+        .slide .subtitle {
+            font-size: 1rem;
+            color: var(--text2);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .slide p {
+            font-size: 0.95rem;
+            color: var(--text2);
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+        .slide ul {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 12px;
+        }
+        .slide ul li {
+            padding: 6px 0 6px 24px;
+            position: relative;
+            color: var(--text2);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .slide ul li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        /* Comparison Table */
+        .compare-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 16px 0;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+        .compare-table th {
+            background: var(--surface2);
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text);
+            border-bottom: 1px solid var(--border);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .compare-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text2);
+            vertical-align: top;
+        }
+        .compare-table tr:last-child td {
+            border-bottom: none;
+        }
+        .compare-table .bad {
+            color: var(--danger);
+            font-weight: 600;
+        }
+        .compare-table .good {
+            color: var(--success);
+            font-weight: 600;
+        }
+        .highlight-box {
+            background: var(--surface2);
+            border-left: 3px solid var(--accent);
+            padding: 14px 18px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            margin: 12px 0;
+            font-size: 0.88rem;
+            color: var(--text2);
+            line-height: 1.6;
+        }
+        .highlight-box.green {
+            border-left-color: var(--success);
+        }
+        .highlight-box.red {
+            border-left-color: var(--danger);
+        }
+        .highlight-box.yellow {
+            border-left-color: var(--warning);
+        }
+        .highlight-box.purple {
+            border-left-color: var(--accent);
+        }
+
+        /* Code Block */
+        .code-block {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px 20px;
+            font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.8rem;
+            color: #c8c8d8;
+            line-height: 1.7;
+            margin: 10px 0;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .code-block .comment {
+            color: #6a6a7a;
+        }
+        .code-block .keyword {
+            color: #c792ea;
+        }
+        .code-block .string {
+            color: #c3e88d;
+        }
+        .code-block .func {
+            color: #82aaff;
+        }
+        .code-block .num {
+            color: #f78c6c;
+        }
+
+        /* Flow Diagram */
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 16px 0;
+            font-size: 0.8rem;
+        }
+        .flow-box {
+            background: var(--surface2);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            text-align: center;
+            color: var(--text);
+            font-weight: 600;
+            min-width: 70px;
+            transition: all 0.3s;
+        }
+        .flow-box.highlight {
+            border-color: var(--accent);
+            background: rgba(108, 92, 231, 0.1);
+            animation: pulseBorder 2s ease-in-out infinite;
+        }
+        .flow-box.danger {
+            border-color: var(--danger);
+            background: rgba(231, 76, 60, 0.08);
+        }
+        .flow-box.success {
+            border-color: var(--success);
+            background: rgba(0, 184, 148, 0.08);
+        }
+        @keyframes pulseBorder {
+            0%,
+            100% {
+                border-color: var(--accent);
+            }
+            50% {
+                border-color: var(--accent2);
+            }
+        }
+        .flow-arrow {
+            font-size: 1.4rem;
+            color: var(--text3);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin: 16px 0;
+        }
+        .stat-card {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 18px;
+            text-align: center;
+        }
+        .stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .stat-card .stat-label {
+            font-size: 0.75rem;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 4px;
+        }
+        .stat-card.red .stat-value {
+            color: var(--danger);
+        }
+        .stat-card.green .stat-value {
+            color: var(--success);
+        }
+        .stat-card.purple .stat-value {
+            color: var(--accent);
+        }
+        .stat-card.teal .stat-value {
+            color: var(--accent2);
+        }
+
+        /* Tag */
+        .tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            margin: 2px 4px;
+        }
+        .tag.red {
+            background: rgba(231, 76, 60, 0.15);
+            color: var(--danger);
+        }
+        .tag.green {
+            background: rgba(0, 184, 148, 0.15);
+            color: var(--success);
+        }
+        .tag.purple {
+            background: rgba(108, 92, 231, 0.15);
+            color: var(--accent);
+        }
+        .tag.teal {
+            background: rgba(0, 206, 201, 0.15);
+            color: var(--accent2);
+        }
+
+        /* Navigation */
+        .nav-bar {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 100;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 8px 18px;
+            box-shadow: var(--shadow);
+        }
+        .nav-btn {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .nav-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(108, 92, 231, 0.35);
+        }
+        .nav-btn:active {
+            transform: scale(0.92);
+        }
+        .nav-counter {
+            font-size: 0.85rem;
+            color: var(--text2);
+            font-weight: 600;
+            min-width: 60px;
+            text-align: center;
+            letter-spacing: 0.03em;
+        }
+        .nav-dots {
+            display: flex;
+            gap: 5px;
+        }
+        .nav-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .nav-dot.active {
+            background: var(--accent);
+            width: 22px;
+            border-radius: 10px;
+        }
+        .nav-dot:hover {
+            background: var(--accent2);
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: var(--gradient1);
+            z-index: 200;
+            transition: width 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+            border-radius: 0 2px 2px 0;
+        }
+
+        /* Animations for elements within slides */
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        .fade-in-up-delay {
+            animation: fadeInUp 0.6s ease-out 0.2s forwards;
+            opacity: 0;
+        }
+        .fade-in-up-delay2 {
+            animation: fadeInUp 0.6s ease-out 0.35s forwards;
+            opacity: 0;
+        }
+        .fade-in-up-delay3 {
+            animation: fadeInUp 0.6s ease-out 0.5s forwards;
+            opacity: 0;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .slide {
+                width: 95%;
+                height: 80%;
+                padding: 28px 22px;
+                max-height: 550px;
+            }
+            .slide h1 {
+                font-size: 1.5rem;
+            }
+            .slide h2 {
+                font-size: 1.1rem;
+            }
+            .flow-diagram {
+                gap: 4px;
+                font-size: 0.7rem;
+            }
+            .flow-box {
+                padding: 6px 10px;
+                min-width: 50px;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            .compare-table {
+                font-size: 0.7rem;
+            }
+            .compare-table th,
+            .compare-table td {
+                padding: 8px 10px;
+            }
+            .code-block {
+                font-size: 0.68rem;
+                padding: 10px 14px;
+            }
+            .nav-bar {
+                bottom: 16px;
+                padding: 6px 14px;
+                gap: 8px;
+            }
+            .nav-btn {
+                width: 34px;
+                height: 34px;
+                font-size: 0.9rem;
+            }
+            .nav-dots {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="presentation" id="presentation">
+
+        <!-- SLIDE 1: Title -->
+        <div class="slide active" data-index="0">
+            <div class="slide-number">01 / 26</div>
+            <div style="text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;">
+                <div class="slide-icon">⚡</div>
+                <h1 style="font-size:2.6rem;">Structured API</h1>
+                <p class="subtitle" style="font-size:1.2rem;">The 45x More Efficient AI Agent Architecture</p>
+                <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center;">
+                    <span class="tag purple">AI Agents</span>
+                    <span class="tag teal">Cost Optimization</span>
+                    <span class="tag green">98% Savings</span>
+                </div>
+                <p style="margin-top:24px;color:var(--text3);font-size:0.85rem;">Based on the 2026 benchmark study:<br>"Computer use is 45x More Expensive Than Structured APIs"</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: The Problem -->
+        <div class="slide" data-index="1">
+            <div class="slide-number">02 / 26</div>
+            <div class="slide-icon">🔍</div>
+            <h1>The Problem</h1>
+            <h2>AI Agents Are Eating the World — But at What Cost?</h2>
+            <p>Companies are deploying <strong>vision-based AI agents</strong> that take screenshots and simulate clicks to automate tasks. While this works, it's <strong>staggeringly expensive</strong> and slow.</p>
+            <div class="stats-grid fade-in-up">
+                <div class="stat-card red">
+                    <div class="stat-value">551K</div>
+                    <div class="stat-label">Tokens per Task</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-value">17 min</div>
+                    <div class="stat-label">Task Duration</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-value">53</div>
+                    <div class="stat-label">Interaction Steps</div>
+                </div>
+            </div>
+            <p style="margin-top:8px;">A single task that <em>should</em> take seconds ends up costing <strong>45x more</strong> in tokens and taking <strong>50x longer</strong> than necessary.</p>
+        </div>
+
+        <!-- SLIDE 3: The Benchmark -->
+        <div class="slide" data-index="2">
+            <div class="slide-number">03 / 26</div>
+            <div class="slide-icon">📊</div>
+            <h1>The Benchmark Study</h1>
+            <h2>"Computer use is 45x More Expensive Than Structured APIs" (2026)</h2>
+            <p>The study compared two AI agent architectures performing the <strong>exact same task</strong> on an admin panel:</p>
+            <div class="highlight-box yellow fade-in-up">
+                <strong>🧪 The Task:</strong> Find a specific customer → locate their most recent pending order → accept all pending reviews → mark the order as delivered. This requires filtering, pagination, and multiple read/write operations.
+            </div>
+            <p>The results revealed a <strong>massive gap</strong> in cost, speed, and reliability between vision-based agents and structured API-based agents.</p>
+        </div>
+
+        <!-- SLIDE 4: Two Approaches -->
+        <div class="slide" data-index="3">
+            <div class="slide-number">04 / 26</div>
+            <div class="slide-icon">🔀</div>
+            <h1>Two Radically Different Approaches</h1>
+            <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:16px;">
+                <div style="flex:1;min-width:250px;background:var(--surface2);border-radius:var(--radius-sm);padding:20px;border:2px solid var(--danger);">
+                    <h3 style="color:var(--danger);margin-top:0;">👁️ Vision Agent</h3>
+                    <p style="font-size:0.85rem;">Takes screenshots, analyzes pixels, and simulates mouse clicks on the UI. It "sees" the screen like a human would.</p>
+                    <span class="tag red">Pixel-Based</span>
+                </div>
+                <div style="flex:1;min-width:250px;background:var(--surface2);border-radius:var(--radius-sm);padding:20px;border:2px solid var(--success);">
+                    <h3 style="color:var(--success);margin-top:0;">📡 Structured API Agent</h3>
+                    <p style="font-size:0.85rem;">Makes direct HTTP calls to the application's backend API. It interacts with structured data, not pixels.</p>
+                    <span class="tag green">Data-Based</span>
+                </div>
+            </div>
+            <p style="margin-top:12px;">The difference? One re-analyzes the entire screen for every tiny step. The other only processes the data it actually needs.</p>
+        </div>
+
+        <!-- SLIDE 5: Head-to-Head Results Table -->
+        <div class="slide" data-index="4">
+            <div class="slide-number">05 / 26</div>
+            <div class="slide-icon">⚖️</div>
+            <h1>Head-to-Head Results</h1>
+            <table class="compare-table fade-in-up">
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Vision Agent</th>
+                        <th>Structured API</th>
+                        <th>Difference</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Total Tokens</strong></td>
+                        <td class="bad">~589,000</td>
+                        <td class="good">~13,000</td>
+                        <td><strong>~45x more</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Task Time</strong></td>
+                        <td class="bad">~17 min (1003s)</td>
+                        <td class="good">~20 seconds</td>
+                        <td><strong>~50x slower</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Steps / Calls</strong></td>
+                        <td class="bad">53 interaction steps</td>
+                        <td class="good">8 API calls</td>
+                        <td><strong>~6.6x more</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Reliability</strong></td>
+                        <td class="bad">Missed out-of-view data</td>
+                        <td class="good">100% accurate</td>
+                        <td><strong>Error-prone</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="highlight-box red fade-in-up-delay">
+                <strong>💸 The core issue:</strong> Vision agents re-analyze ~10,000 tokens per screenshot × 53 steps. That's ~530K tokens for a task that needs only ~12K tokens of actual data.
+            </div>
+        </div>
+
+        <!-- SLIDE 6: Token Cost Deep Dive -->
+        <div class="slide" data-index="5">
+            <div class="slide-number">06 / 26</div>
+            <div class="slide-icon">🪙</div>
+            <h1>Token Cost Breakdown</h1>
+            <h2>Why Vision Agents Burn Through Tokens</h2>
+            <div class="stats-grid fade-in-up">
+                <div class="stat-card red">
+                    <div class="stat-value">~10K</div>
+                    <div class="stat-label">Tokens per Screenshot</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-value">× 53</div>
+                    <div class="stat-label">Steps per Task</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-value">~530K</div>
+                    <div class="stat-label">Total Visual Tokens</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-value">~12K</div>
+                    <div class="stat-label">API Agent Tokens</div>
+                </div>
+            </div>
+            <p>A typical 1080p screenshot encodes to <strong>1,000–10,000+ tokens</strong> depending on the model and resolution. Every single click requires a new screenshot. The cost scales linearly with the number of UI interactions — not with the complexity of the task.</p>
+        </div>
+
+        <!-- SLIDE 7: Time Comparison -->
+        <div class="slide" data-index="6">
+            <div class="slide-number">07 / 26</div>
+            <div class="slide-icon">⏱️</div>
+            <h1>Time Comparison</h1>
+            <h2>17 Minutes vs. 20 Seconds</h2>
+            <div style="display:flex;align-items:flex-end;gap:40px;justify-content:center;margin:24px 0;flex-wrap:wrap;">
+                <div style="text-align:center;">
+                    <div style="width:60px;height:280px;background:var(--border);border-radius:30px;position:relative;display:inline-block;">
+                        <div style="position:absolute;bottom:0;width:100%;height:95%;background:var(--danger);border-radius:30px;animation:growBar1 1s ease-out;"></div>
+                    </div>
+                    <p style="margin-top:8px;color:var(--danger);font-weight:700;">Vision Agent<br>17 min</p>
+                </div>
+                <div style="text-align:center;">
+                    <div style="width:60px;height:280px;background:var(--border);border-radius:30px;position:relative;display:inline-block;">
+                        <div style="position:absolute;bottom:0;width:100%;height:5%;background:var(--success);border-radius:30px;animation:growBar2 1s ease-out 0.3s;"></div>
+                    </div>
+                    <p style="margin-top:8px;color:var(--success);font-weight:700;">API Agent<br>20 sec</p>
+                </div>
+            </div>
+            <style>
+                @keyframes growBar1 {
+                    from {
+                        height: 0;
+                    }
+                    to {
+                        height: 95%;
+                    }
+                }
+                @keyframes growBar2 {
+                    from {
+                        height: 0;
+                    }
+                    to {
+                        height: 5%;
+                    }
+                }
+            </style>
+            <p style="text-align:center;color:var(--text3);">The API agent is <strong style="color:var(--success);">50x faster</strong> because it bypasses the visual rendering layer entirely.</p>
+        </div>
+
+        <!-- SLIDE 8: Vision Agent Architecture -->
+        <div class="slide" data-index="7">
+            <div class="slide-number">08 / 26</div>
+            <div class="slide-icon">🕹️</div>
+            <h1 class="accent3">Vision Agent Architecture</h1>
+            <h2>The Vicious Cycle of Pixel Processing</h2>
+            <div class="flow-diagram fade-in-up" style="flex-direction:column;align-items:stretch;gap:6px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;">
+                    <div class="flow-box danger">📸 Capture<br>Screenshot</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box danger">🔢 Encode<br>to Tokens</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box danger">🧠 VLM<br>Inference</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box danger">🖱️ Execute<br>Click</div>
+                </div>
+                <div style="text-align:center;">
+                    <span class="flow-arrow" style="font-size:2rem;">↻</span>
+                    <span style="color:var(--danger);font-weight:600;">Repeat 53 times</span>
+                </div>
+            </div>
+            <div class="highlight-box red fade-in-up-delay">
+                <strong>🔴 The fundamental flaw:</strong> Every single action requires re-encoding the entire screen. The model pays to "see" the same header, sidebar, and static elements 53 times. This is an <strong>architectural</strong> problem — not a model intelligence problem.
+            </div>
+        </div>
+
+        <!-- SLIDE 9: Structured API Architecture -->
+        <div class="slide" data-index="8">
+            <div class="slide-number">09 / 26</div>
+            <div class="slide-icon">📡</div>
+            <h1 class="accent2">Structured API Architecture</h1>
+            <h2>The Direct Path to Data</h2>
+            <div class="flow-diagram fade-in-up" style="flex-direction:column;align-items:stretch;gap:6px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;">
+                    <div class="flow-box success">📝 Parse<br>Task</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box success">📡 API<br>Call</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box success">📦 Structured<br>Response</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box success">✅ Task<br>Complete</div>
+                </div>
+                <div style="text-align:center;">
+                    <span style="color:var(--success);font-weight:600;">Only 8 API calls — no pixels involved</span>
+                </div>
+            </div>
+            <div class="highlight-box green fade-in-up-delay">
+                <strong>🟢 The key insight:</strong> Instead of sending 530,000 tokens of screenshots, the API agent sends ~12,000 tokens of structured parameters. It interacts with data — not visual representations of data.
+            </div>
+        </div>
+
+        <!-- SLIDE 10: Side-by-Side Flow -->
+        <div class="slide" data-index="9">
+            <div class="slide-number">10 / 26</div>
+            <div class="slide-icon">🪞</div>
+            <h1>Side-by-Side: Same Task, Two Paths</h1>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;">
+                <div style="flex:1;min-width:280px;">
+                    <h3 style="color:var(--danger);">👁️ Vision Agent Path</h3>
+                    <div class="code-block" style="font-size:0.7rem;">
+                        <span class="comment"># Step 1: Screenshot entire page (10K tokens)</span>
+                        <span class="comment"># Step 2: Analyze, find search bar coords</span>
+                        <span class="comment"># Step 3: Click search bar</span>
+                        <span class="comment"># Step 4: Screenshot again (10K tokens)</span>
+                        <span class="comment"># Step 5: Type "Smith"</span>
+                        <span class="comment"># ... 48 more steps ...</span>
+                        <span class="comment"># Total: 53 steps, ~530K tokens</span>
+                    </div>
+                </div>
+                <div style="flex:1;min-width:280px;">
+                    <h3 style="color:var(--success);">📡 API Agent Path</h3>
+                    <div class="code-block" style="font-size:0.7rem;">
+                        <span class="keyword">POST</span> /api/customers/search
+                        {"query": "Smith", "sort": "orders"}
+                        <span class="comment">→ Returns customer ID: 42</span>
+
+                        <span class="keyword">GET</span> /api/customers/42/orders?status=pending
+                        <span class="comment">→ Returns order ID: 98</span>
+
+                        <span class="keyword">POST</span> /api/orders/98/deliver
+                        <span class="comment">→ Success. 8 calls, ~12K tokens</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: Why Vision Agents Are Expensive -->
+        <div class="slide" data-index="10">
+            <div class="slide-number">11 / 26</div>
+            <div class="slide-icon">💸</div>
+            <h1>Why Vision Agents Are So Expensive</h1>
+            <ul>
+                <li><strong>Redundant Encoding:</strong> Every screenshot encodes the entire viewport — including static elements that haven't changed. A 1080p image can consume 1,000–10,000+ tokens per frame.</li>
+                <li><strong>Linear Cost Scaling:</strong> Costs scale with the number of UI interactions, not task complexity. 53 steps = 53× the visual token cost.</li>
+                <li><strong>Inference Overhead:</strong> Vision-Language Models (VLMs) are inherently more expensive per token than text-only models. Processing pixels requires more compute.</li>
+                <li><strong>Error Recovery Costs:</strong> When a vision agent misclicks or misinterprets the UI, it needs even more steps — and more screenshots — to recover.</li>
+            </ul>
+            <div class="highlight-box red fade-in-up-delay">
+                <strong>💡 Key takeaway:</strong> This isn't a problem better AI can fix. It's an <strong>architectural inefficiency</strong>. Even a perfect VLM would still need to re-encode the screen on every step.
+            </div>
+        </div>
+
+        <!-- SLIDE 12: Why API Agents Win -->
+        <div class="slide" data-index="11">
+            <div class="slide-number">12 / 26</div>
+            <div class="slide-icon">🏆</div>
+            <h1>Why Structured APIs Win</h1>
+            <ul>
+                <li><strong>Minimal Token Usage:</strong> Only send structured parameters (JSON/text), not pixel grids. 12K tokens vs. 530K tokens.</li>
+                <li><strong>Direct Data Access:</strong> Skip the visual rendering layer entirely. Interact with the source of truth — the backend data.</li>
+                <li><strong>Deterministic & Reliable:</strong> API calls either succeed or return clear errors. No "misreading" the screen.</li>
+                <li><strong>Blazing Speed:</strong> 20 seconds vs. 17 minutes. No waiting for screenshots, rendering, or visual analysis.</li>
+                <li><strong>Scalable:</strong> Token costs don't multiply with every UI interaction. The cost is proportional to the data processed, not the visual complexity.</li>
+            </ul>
+        </div>
+
+        <!-- SLIDE 13: The 45x Multiplier -->
+        <div class="slide" data-index="12">
+            <div class="slide-number">13 / 26</div>
+            <div class="slide-icon">🔢</div>
+            <h1>The 45x Multiplier — Visualized</h1>
+            <h2>Where the Cost Difference Comes From</h2>
+            <div class="stats-grid fade-in-up">
+                <div class="stat-card red">
+                    <div class="stat-value">45×</div>
+                    <div class="stat-label">Token Cost</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-value">50×</div>
+                    <div class="stat-label">Time Slower</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-value">98%</div>
+                    <div class="stat-label">Potential Savings</div>
+                </div>
+                <div class="stat-card teal">
+                    <div class="stat-value">6.6×</div>
+                    <div class="stat-label">Fewer Steps</div>
+                </div>
+            </div>
+            <p style="text-align:center;margin-top:16px;">At scale, a company running <strong>10,000 tasks/day</strong> with vision agents could save <strong style="color:var(--success);">~$4,500/day</strong> just by switching to structured APIs (assuming ~$0.01/1K tokens for vision models).</p>
+        </div>
+
+        <!-- SLIDE 14: Reliability Gap -->
+        <div class="slide" data-index="13">
+            <div class="slide-number">14 / 26</div>
+            <div class="slide-icon">🎯</div>
+            <h1>The Reliability Gap</h1>
+            <h2>Vision Agents Miss What They Can't See</h2>
+            <p>In the benchmark, the vision agent <strong>missed 1 out of 4 reviews</strong> because it was outside the visible viewport. The agent had no concept of "scrolling to find more data" unless explicitly instructed — and even then, it might miss things.</p>
+            <div class="highlight-box red fade-in-up">
+                <strong>🔴 Vision Agent Failure Mode:</strong> Out-of-view data is invisible. Pagination, scrollable lists, and hidden UI elements create blind spots. The agent only knows what's in the screenshot.
+            </div>
+            <div class="highlight-box green fade-in-up-delay">
+                <strong>🟢 API Agent Advantage:</strong> An API call like <code>GET /reviews?customer_id=42&status=pending</code> returns <em>all</em> matching records — regardless of how they'd be displayed on screen. Nothing is missed.
+            </div>
+        </div>
+
+        <!-- SLIDE 15: Not About Model Intelligence -->
+        <div class="slide" data-index="14">
+            <div class="slide-number">15 / 26</div>
+            <div class="slide-icon">🧠</div>
+            <h1>It's Not About AI Intelligence</h1>
+            <h2>Better Models Won't Fix This</h2>
+            <p>A critical insight from the study: this cost disparity <strong>is not due to a lack of AI capability</strong>. Even if you had a perfect, omniscient vision model:</p>
+            <ul>
+                <li>It would <strong>still</strong> need to receive a screenshot for each step</li>
+                <li>Each screenshot <strong>still</strong> costs 1,000–10,000+ tokens to encode</li>
+                <li>53 steps <strong>still</strong> means 53× the visual token cost</li>
+            </ul>
+            <div class="highlight-box yellow fade-in-up">
+                <strong>⚠️ The real problem is architectural:</strong> Costs scale with the <em>number of steps</em> in a vision loop, not with the <em>intelligence</em> of the model. A smarter model doesn't reduce the number of pixels in a screenshot.
+            </div>
+        </div>
+
+        <!-- SLIDE 16: The Solution Spectrum -->
+        <div class="slide" data-index="15">
+            <div class="slide-number">16 / 26</div>
+            <div class="slide-icon">🌈</div>
+            <h1>The Solution Spectrum</h1>
+            <h2>From Pure Vision to Pure API</h2>
+            <p>There's a whole range of options between "screenshot everything" and "pure API calls." The key is knowing <strong>when to use which approach</strong>.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;align-items:stretch;">
+                <div style="flex:1;min-width:100px;background:rgba(231,76,60,0.1);border:2px solid var(--danger);border-radius:var(--radius-sm);padding:12px;text-align:center;font-size:0.75rem;"><strong>Vision Agent</strong><br>Most expensive<br>Works on anything</div>
+                <div style="flex:1;min-width:100px;background:rgba(253,203,110,0.1);border:2px solid var(--warning);border-radius:var(--radius-sm);padding:12px;text-align:center;font-size:0.75rem;"><strong>DOM-Native</strong><br>10x cheaper<br>Web-only</div>
+                <div style="flex:1;min-width:100px;background:rgba(0,206,201,0.1);border:2px solid var(--accent2);border-radius:var(--radius-sm);padding:12px;text-align:center;font-size:0.75rem;"><strong>Structured Repr.</strong><br>Compact UI descriptions</div>
+                <div style="flex:1;min-width:100px;background:rgba(0,184,148,0.1);border:2px solid var(--success);border-radius:var(--radius-sm);padding:12px;text-align:center;font-size:0.75rem;"><strong>Structured API</strong><br>45x cheaper<br>Needs API access</div>
+            </div>
+            <p style="text-align:center;color:var(--text3);">Vision agents should be a <strong>last resort</strong> for systems you control.</p>
+        </div>
+
+        <!-- SLIDE 17: Auto-Generated APIs -->
+        <div class="slide" data-index="16">
+            <div class="slide-number">17 / 26</div>
+            <div class="slide-icon">🔧</div>
+            <h1>Solution #1: Auto-Generated APIs</h1>
+            <h2>Turn Your UI Into an API Automatically</h2>
+            <p>Frameworks exist that <strong>compile your UI code into backend APIs</strong>, giving AI agents direct access to the same logic behind your buttons and forms — without manually writing API endpoints.</p>
+            <div class="highlight-box green fade-in-up">
+                <strong>🟢 How it works:</strong> The framework analyzes your frontend code (React, Vue, etc.), identifies all interactive elements and their associated logic, and auto-generates corresponding API endpoints. The AI agent can then call <code>clickButton('submit')</code> as an API — not a pixel coordinate.
+            </div>
+            <p style="font-size:0.85rem;color:var(--text3);">Example: The Reflex benchmark used <code>EventHandlerAPIPlugin</code> to automatically expose UI event handlers as callable API tools.</p>
+        </div>
+
+        <!-- SLIDE 18: DOM-Native Agents -->
+        <div class="slide" data-index="17">
+            <div class="slide-number">18 / 26</div>
+            <div class="slide-icon">🌐</div>
+            <h1>Solution #2: DOM-Native Agents</h1>
+            <h2>Read the Code, Not the Pixels</h2>
+            <p>Instead of analyzing screenshots, <strong>DOM-native agents</strong> read the underlying HTML/DOM structure of a webpage. This is:</p>
+            <div class="stats-grid fade-in-up">
+                <div class="stat-card green">
+                    <div class="stat-value">10×</div>
+                    <div class="stat-label">Cheaper than Vision</div>
+                </div>
+                <div class="stat-card teal">
+                    <div class="stat-value">Faster</div>
+                    <div class="stat-label">Than Screenshots</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-value">More</div>
+                    <div class="stat-label">Secure</div>
+                </div>
+            </div>
+            <p>The DOM is a structured tree — much more token-efficient than a pixel grid. The agent sees <code>&lt;button id="submit"&gt;Save&lt;/button&gt;</code> instead of decoding pixels that might represent a button.</p>
+        </div>
+
+        <!-- SLIDE 19: Structured Screen Representations -->
+        <div class="slide" data-index="18">
+            <div class="slide-number">19 / 26</div>
+            <div class="slide-icon">📋</div>
+            <h1>Solution #3: Structured Screen Representations</h1>
+            <h2>Compact Descriptions Instead of Pixels</h2>
+            <p>Tools like <strong>OmniParser</strong> and <strong>SiFR</strong> (Structured Interaction Format) convert UI screenshots into compact, text-based descriptions before sending them to the AI model.</p>
+            <div class="code-block fade-in-up" style="font-size:0.75rem;">
+                <span class="comment">// Instead of sending a 10K-token screenshot:</span>
+                <span class="comment">// SiFR produces a compact structured representation:</span>
+                {
+                "elements": [
+                {"id": "btn1", "type": "button", "label": "Search", "position": [120,40]},
+                {"id": "inp1", "type": "input", "placeholder": "Customer name"},
+                {"id": "tbl1", "type": "table", "rows": 12, "cols": 5}
+                ],
+                "layout": "dashboard",
+                "total_elements": 47
+                }
+                <span class="comment">// This is ~200 tokens instead of ~10,000</span>
+            </div>
+        </div>
+
+        <!-- SLIDE 20: Token-Saving Techniques -->
+        <div class="slide" data-index="19">
+            <div class="slide-number">20 / 26</div>
+            <div class="slide-icon">✂️</div>
+            <h1>Solution #4: Token-Saving Techniques</h1>
+            <h2>Simple Fixes That Add Up</h2>
+            <ul>
+                <li><strong>Downsize Screenshots:</strong> Reducing resolution before sending to the model can cut token usage by <strong>75%</strong> without losing important text.</li>
+                <li><strong>Region-of-Interest Cropping:</strong> Only send the relevant portion of the screen (e.g., the form being filled, not the entire dashboard).</li>
+                <li><strong>Frame Differencing:</strong> Only send pixels that <em>changed</em> since the last screenshot, drastically reducing redundant data.</li>
+                <li><strong>Intelligent Caching:</strong> Cache the model's understanding of static UI elements so they don't need to be re-analyzed.</li>
+            </ul>
+        </div>
+
+        <!-- SLIDE 21: Smarter AI Models -->
+        <div class="slide" data-index="20">
+            <div class="slide-number">21 / 26</div>
+            <div class="slide-icon">🤖</div>
+            <h1>Solution #5: Smarter AI Models</h1>
+            <h2>Efficiency Gains from New Architectures</h2>
+            <p>Newer vision-language models are learning to <strong>visually ground themselves more efficiently</strong>:</p>
+            <div class="stats-grid fade-in-up">
+                <div class="stat-card green">
+                    <div class="stat-value">33%</div>
+                    <div class="stat-label">Fewer Visual Tokens</div>
+                </div>
+                <div class="stat-card teal">
+                    <div class="stat-value">1.4×</div>
+                    <div class="stat-label">Speed Improvement</div>
+                </div>
+            </div>
+            <p>These models use techniques like <strong>visual token pruning</strong> — identifying and discarding redundant visual information before the expensive inference step. While this helps, it doesn't solve the fundamental architectural problem.</p>
+        </div>
+
+        <!-- SLIDE 22: Prompting for API Agents -->
+        <div class="slide" data-index="21">
+            <div class="slide-number">22 / 26</div>
+            <div class="slide-icon">✍️</div>
+            <h1>Prompting an API Agent</h1>
+            <h2>The Hermes Agent Example</h2>
+            <p>Prompting a structured API agent is fundamentally different from prompting a vision agent. You're giving a developer a <strong>technical manual</strong>, not guiding a "digital driver."</p>
+            <div class="highlight-box green fade-in-up">
+                <strong>🟢 Key Principles:</strong>
+                <br>1. Define a strict professional identity (e.g., "You are a back-end automation agent")
+                <br>2. Use the model's native function-calling format with typed tool definitions
+                <br>3. Break tasks into explicit, numbered step-by-step algorithms
+                <br>4. Bind each step to a specific API tool with hardcoded constraints
+            </div>
+        </div>
+
+        <!-- SLIDE 23: Prompt Example -->
+        <div class="slide" data-index="22">
+            <div class="slide-number">23 / 26</div>
+            <div class="slide-icon">📝</div>
+            <h1>Example: Hermes Agent Prompt</h1>
+            <div class="code-block fade-in-up" style="font-size:0.72rem;max-height:300px;overflow-y:auto;">
+                <span class="comment"># System Prompt</span>
+                <span class="string">"You are a back-end automation agent for an internal admin
+                    panel. Your sole purpose is to receive high-level
+                    business requests and translate them into exact
+                    sequences of API calls. You never simulate a user;
+                you act as a data service."</span>
+
+                <span class="comment"># Tool Definition (Python)</span>
+                <span class="keyword">def</span> <span class="func">search_customers</span>(query: str, sort_by: str) -> dict:
+                <span class="string">"""Search customers by name. sort_by must be one of:
+                    'name', 'date_joined', 'number_of_orders'"""</span>
+                ...
+
+                <span class="comment"># Task Workflow</span>
+                <span class="string">"Follow this exact workflow. Do not skip any steps.
+                    1. Call search_customers(query='Smith', sort_by='number_of_orders')
+                    2. Extract the 'id' of the first result
+                3. Call get_customer_orders(customer_id=...)"</span>
+            </div>
+        </div>
+
+        <!-- SLIDE 24: Setting Up the System -->
+        <div class="slide" data-index="23">
+            <div class="slide-number">24 / 26</div>
+            <div class="slide-icon">⚙️</div>
+            <h1>Setting Up a Structured API Agent</h1>
+            <h2>Blueprint Architecture</h2>
+            <div class="code-block fade-in-up" style="font-size:0.7rem;max-height:280px;overflow-y:auto;">
+                <span class="comment"># 1. Define Tools as API Calls</span>
+                <span class="keyword">class</span> <span class="func">AdminPanelTools</span>:
+                <span class="keyword">def</span> <span class="func">search_customers</span>(query, sort_by=<span class="string">"name"</span>):
+                response = requests.get(
+                <span class="string">"https://api.internal-admin.com/customers"</span>,
+                params={<span class="string">"q"</span>: query, <span class="string">"sort"</span>: sort_by}
+                )
+                <span class="keyword">return</span> response.json()
+
+                <span class="comment"># 2. Assemble System Prompt + Task</span>
+                system_prompt = <span class="string">"You are a back-end automation agent..."</span>
+                task = <span class="string">"Find customer Smith, deliver pending order..."</span>
+
+                <span class="comment"># 3. Configure & Run the Agent</span>
+                agent = HermesAgent(
+                model=<span class="string">"Hermes-2-Pro"</span>,
+                system_prompt=system_prompt,
+                tools=AdminPanelTools
+                )
+                result = agent.run(task)
+            </div>
+        </div>
+
+        <!-- SLIDE 25: Advanced Considerations -->
+        <div class="slide" data-index="24">
+            <div class="slide-number">25 / 26</div>
+            <div class="slide-icon">🚀</div>
+            <h1>Advanced: Production Considerations</h1>
+            <ul>
+                <li><strong>Centralized Control Plane:</strong> Frameworks like <strong>AgentField</strong> deploy AI agents as microservices with centralized routing, memory, and coordination.</li>
+                <li><strong>Persistent Workers:</strong> Deploy API agents as always-on workers that connect to Slack, Discord, or Telegram for natural language interaction with backend tools.</li>
+                <li><strong>Three-Tier Prompting:</strong> Use a Base Prompt (core behavior) + Scene Prompt (task-specific logic) + Dynamic Prompt (real-time context from memory).</li>
+                <li><strong>Error Handling & Logging:</strong> Implement structured error logging so agents can self-correct or escalate issues cleanly.</li>
+                <li><strong>Security:</strong> API agents need proper authentication, rate limiting, and scope restrictions — but they're inherently more auditable than vision agents.</li>
+            </ul>
+        </div>
+
+        <!-- SLIDE 26: Summary & Takeaways -->
+        <div class="slide" data-index="25">
+            <div class="slide-number">26 / 26</div>
+            <div class="slide-icon">🎯</div>
+            <h1>Summary & Key Takeaways</h1>
+            <div class="highlight-box green fade-in-up">
+                <strong>✅ Structured APIs are 45x cheaper</strong> and <strong>50x faster</strong> than vision-based agents for the same task.
+            </div>
+            <div class="highlight-box yellow fade-in-up-delay">
+                <strong>⚠️ Vision agents are a last resort</strong> for systems you control. They work on anything but are prohibitively expensive at scale.
+            </div>
+            <div class="highlight-box green fade-in-up-delay2">
+                <strong>🔧 The solution spectrum</strong> ranges from auto-generated APIs to DOM-native agents to structured screen representations — offering <strong>up to 98% cost savings</strong>.
+            </div>
+            <div class="highlight-box purple fade-in-up-delay3">
+                <strong>🧠 Better AI won't fix this:</strong> The problem is architectural, not about model intelligence. Costs scale with steps, not smarts.
+            </div>
+            <p style="text-align:center;margin-top:20px;font-weight:600;color:var(--accent2);">Build for efficiency. Your wallet will thank you. 💚</p>
+        </div>
+
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-bar" id="navBar">
+        <button class="nav-btn" id="prevBtn" title="Previous">◀</button>
+        <div class="nav-dots" id="navDots"></div>
+        <span class="nav-counter" id="navCounter">01 / 26</span>
+        <button class="nav-btn" id="nextBtn" title="Next">▶</button>
+    </div>
+
+    <script>
+        (function() {
+            const slides = document.querySelectorAll('.slide');
+            const totalSlides = slides.length;
+            let currentIndex = 0;
+            let isTransitioning = false;
+
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const navCounter = document.getElementById('navCounter');
+            const navDots = document.getElementById('navDots');
+            const progressBar = document.getElementById('progressBar');
+
+            // Create dots
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('span');
+                dot.className = 'nav-dot';
+                dot.dataset.index = i;
+                dot.addEventListener('click', () => goToSlide(i));
+                navDots.appendChild(dot);
+            }
+            const dots = document.querySelectorAll('.nav-dot');
+
+            function updateUI() {
+                navCounter.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${totalSlides}`;
+                progressBar.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+                dots.forEach((d, i) => {
+                    d.classList.toggle('active', i === currentIndex);
+                });
+                prevBtn.style.opacity = currentIndex === 0 ? '0.3' : '1';
+                nextBtn.style.opacity = currentIndex === totalSlides - 1 ? '0.3' : '1';
+            }
+
+            function goToSlide(index) {
+                if (isTransitioning || index === currentIndex || index < 0 || index >= totalSlides) return;
+                isTransitioning = true;
+
+                const oldSlide = slides[currentIndex];
+                const newSlide = slides[index];
+                const direction = index > currentIndex ? 'right' : 'left';
+
+                // Update slide number display
+                newSlide.querySelector('.slide-number').textContent =
+                    `${String(index + 1).padStart(2, '0')} / ${totalSlides}`;
+
+                // Remove old active
+                oldSlide.classList.remove('active');
+                oldSlide.classList.add(direction === 'right' ? 'exit-left' : 'exit-right');
+
+                // Prepare new slide
+                newSlide.classList.remove('exit-left', 'exit-right');
+                newSlide.style.transform = direction === 'right' ? 'translateX(60px) scale(0.94)' :
+                    'translateX(-60px) scale(0.94)';
+                newSlide.style.opacity = '0';
+
+                // Force reflow
+                void newSlide.offsetWidth;
+
+                // Activate new slide
+                newSlide.classList.add('active');
+                newSlide.style.transform = '';
+                newSlide.style.opacity = '';
+
+                currentIndex = index;
+                updateUI();
+
+                // Re-trigger animations for elements within the new slide
+                const animatedElements = newSlide.querySelectorAll(
+                    '.fade-in-up, .fade-in-up-delay, .fade-in-up-delay2, .fade-in-up-delay3');
+                animatedElements.forEach(el => {
+                    el.style.animation = 'none';
+                    void el.offsetWidth;
+                    el.style.animation = '';
+                });
+
+                // Also reset bar animations
+                const bars = newSlide.querySelectorAll('[style*="animation"]');
+                bars.forEach(el => {
+                    if (el.style.animation.includes('growBar')) {
+                        el.style.animation = 'none';
+                        void el.offsetWidth;
+                        el.style.animation = '';
+                    }
+                });
+
+                setTimeout(() => {
+                    oldSlide.classList.remove('exit-left', 'exit-right');
+                    oldSlide.style.transform = '';
+                    oldSlide.style.opacity = '';
+                    isTransitioning = false;
+                }, 550);
+            }
+
+            prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+            nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+                    e.preventDefault();
+                    goToSlide(currentIndex + 1);
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    goToSlide(currentIndex - 1);
+                } else if (e.key === 'Home') {
+                    e.preventDefault();
+                    goToSlide(0);
+                } else if (e.key === 'End') {
+                    e.preventDefault();
+                    goToSlide(totalSlides - 1);
+                }
+            });
+
+            // Touch swipe support
+            let touchStartX = 0;
+            let touchEndX = 0;
+            document.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            });
+            document.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                const diff = touchStartX - touchEndX;
+                if (Math.abs(diff) > 50) {
+                    if (diff > 0) goToSlide(currentIndex + 1);
+                    else goToSlide(currentIndex - 1);
+                }
+            });
+
+            // Mouse wheel navigation — only navigate when the active slide
+            // is already scrolled to its top or bottom edge
+            let wheelTimeout;
+            document.addEventListener('wheel', (e) => {
+                if (wheelTimeout) return;
+                const activeSlide = slides[currentIndex];
+                const atBottom = activeSlide.scrollTop + activeSlide.clientHeight >= activeSlide.scrollHeight - 2;
+                const atTop    = activeSlide.scrollTop <= 2;
+                if (e.deltaY > 30  && !atBottom) return;  // still content below — let it scroll
+                if (e.deltaY < -30 && !atTop)    return;  // still content above — let it scroll
+                wheelTimeout = setTimeout(() => { wheelTimeout = null; }, 800);
+                if (e.deltaY > 30) goToSlide(currentIndex + 1);
+                else if (e.deltaY < -30) goToSlide(currentIndex - 1);
+            }, { passive: true });
+
+            // Initialize
+            updateUI();
+            slides[0].classList.add('active');
+            slides[0].querySelector('.slide-number').textContent = `01 / ${totalSlides}`;
+            console.log('🚀 Structured API Presentation Ready');
+            console.log('   Navigate with arrow keys, clicks, swipe, or scroll');
+            console.log('   ' + totalSlides + ' slides loaded');
+        })();
+    </script>
+</body>
+</html>
